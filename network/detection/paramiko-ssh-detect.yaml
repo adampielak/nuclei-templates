@@ -1,0 +1,35 @@
+id: paramiko-ssh-detect
+
+info:
+  name: Paramiko Python SSH - Detection
+  author: pussycat0x
+  severity: info
+  description: |
+    Paramiko Python SSH server detection. Paramiko is a Python implementation of the SSHv2 protocol that provides both client and server functionality. It can be identified by the SSH banner format SSH-2.0-paramiko.
+  metadata:
+    verified: true
+    max-request: 1
+    vendor: paramiko
+    product: paramiko
+    shodan-query: ssh product:"Paramiko Python sshd"
+  tags: network,ssh,detect
+
+tcp:
+  - inputs:
+      - data: "\n"
+    host:
+      - "{{Hostname}}"
+    port: 22
+
+    matchers:
+      - type: word
+        words:
+          - "SSH-"
+          - "paramiko"
+        condition: and
+
+    extractors:
+      - type: regex
+        regex:
+          - "SSH-([0-9.]+)-paramiko(_([0-9.]+))?"
+# digest: 4a0a00473045022100b0530c521049e78c2b1f1425be948b2fbc9eb2f7196880ecdc31d4a99102106d022060fa2c4c8ed29d7c012011568b14a2e1679d2f105be92125cb059f5f7b1d04fa:922c64590222798bb761d5b6d8e72950
