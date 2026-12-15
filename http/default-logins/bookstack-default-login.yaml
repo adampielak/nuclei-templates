@@ -14,7 +14,7 @@ info:
     cwe-id: CWE-522
     cpe: cpe:2.3:a:bookstackapp:bookstack:*:*:*:*:*:*:*:*
   metadata:
-    runzero-match: any(each(service["http.titles"]), {# matches "^BookStack$"})
+    runzero-match: any(each(service["html.titles"]), {# matches "^BookStack$"})
     fofa-query: body="BookStack" || title="bookstack"
     max-request: 3
     product: bookstack

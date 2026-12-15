@@ -8,7 +8,7 @@ info:
   reference:
     - https://docs.cribl.io/stream/
   metadata:
-    runzero-match: any(each(service["http.titles"]), {# matches `^Cribl(?:\s(?:Log)?Stream)?$`})
+    runzero-match: any(each(service["html.titles"]), {# matches `^Cribl(?:\s(?:Log)?Stream)?$`})
     max-request: 1
     shodan-query: 'http.html:"Cribl LogStream"'
   tags: cribl,logstream,panel,stream

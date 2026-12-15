@@ -8,7 +8,7 @@ info:
   reference:
     - https://www.cyberark.com/
   metadata:
-    runzero-match: any(each(service["http.titles"]), {# matches "^Password Vault$"})
+    runzero-match: any(each(service["html.titles"]), {# matches "^Password Vault$"})
     max-request: 1
     product: password_vault_web_access
     shodan-query: http.html:"/PasswordVault/"
