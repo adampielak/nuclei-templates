@@ -1,0 +1,44 @@
+# CatchClaw declarative plugin bundle (version 1).
+# Load with: catchclaw scan -t HOST:PORT --plugins catchclaw.plugin.example.yaml
+#            catchclaw list --plugins ./plugins-dir/
+# Or set CATCHCLAW_PLUGINS to one or more files/directories.
+version: 1
+
+checks:
+  - id: example_debug_endpoint
+    name: Example Debug Endpoint
+    severity: high
+    category: api
+    phase: Recon
+    cve: CVE-2026-0000
+    description: An unauthenticated debug endpoint is exposed.
+    remediation: Disable the debug endpoint in production and require authentication.
+    requests:
+      - method: GET
+        path: /api/debug
+        headers:
+          Accept: application/json
+        status: [200]
+        all: ["debug"]
+        any: ["enabled", "verbose"]
+        not: ["sign in", "login"]
+        confirm: ["secret-token"]   # matching body marks the finding as confirmed
+
+chains:
+  - id: chain_example_token_pivot
+    name: Example Token Pivot
+    severity: critical
+    cves: [CVE-2026-0000]
+    stages:
+      - name: Fetch anonymous token
+        method: GET
+        path: /api/token
+        all: ["token"]
+        extract:
+          token: '"token":"([^"]+)"'
+        produces: anonymous token
+      - name: Use token on admin API
+        method: GET
+        path: /api/admin?token={token}
+        any: ["admin", "users"]
+        produces: admin API access
