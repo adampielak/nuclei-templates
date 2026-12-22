@@ -1,0 +1,44 @@
+id: wordpress-cyr2lat
+info:
+  name: Cyr-To-Lat Detection
+  author: ricardomaia
+  severity: info
+  reference:
+    - https://wordpress.org/plugins/cyr2lat/
+  metadata:
+    plugin_namespace: cyr2lat
+    product: cyr_to_lat
+    vendor: cyr_to_lat_project
+    wpscan: https://wpscan.com/plugin/cyr2lat
+  tags: discovery,tech,top-200,wordpress,wp-plugin
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/wp-content/plugins/cyr2lat/readme.txt"
+    payloads:
+      last_version: helpers/wordpress/plugins/cyr2lat.txt
+    extractors:
+      - type: regex
+        part: body
+        internal: true
+        name: internal_detected_version
+        group: 1
+        regex:
+          - '(?i)Stable.tag:\s?([\w.]+)'
+      - type: regex
+        part: body
+        name: detected_version
+        group: 1
+        regex:
+          - '(?i)Stable.tag:\s?([\w.]+)'
+    matchers-condition: or
+    matchers:
+      - type: dsl
+        name: "outdated_version"
+        dsl:
+          - compare_versions(internal_detected_version, concat("< ", last_version))
+      - type: regex
+        part: body
+        regex:
+          - '(?i)Stable.tag:\s?([\w.]+)'
+        # digest: 4b0a00483046022100ebbc49dbc9de6fbb4e3df88f63453c2cf51367c9d20f884528cee35d01fe5d0a022100bccaaa288589cdba94e044c4b90da8801461fc76724d81d84327ae0431e3dd35:922c64590222798bb761d5b6d8e72950
