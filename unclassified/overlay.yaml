@@ -1,0 +1,23 @@
+schema: catchclaw.assurance-overlay/v1
+subject:
+  name: Example AI Service
+  version: 1.0.0
+  product_id: example.ai-service
+  release: 1.0.0
+components:
+  - bom_ref: model:demo-chat
+    trust_zone: internal
+    egress_class: none
+    criticality: high
+  - bom_ref: component:webhook-post
+    trust_zone: constrained
+    egress_class: external
+    approval_required: true
+    criticality: critical
+    endpoint: https://hooks.example.invalid/actions
+producers:
+  - name: catchclaw
+    trust: local
+    attested_by: operator-local-capture
+notes: >-
+  Synthetic example. The .invalid endpoint is reserved and never contacted.

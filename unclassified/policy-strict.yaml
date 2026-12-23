@@ -1,0 +1,30 @@
+schema: catchclaw.release-policy/v1
+name: strict-ai-release
+require_evidence: verified_only
+block_on:
+  - security_violated
+  - evidence_conflicted_on_critical_control
+  - evidence_conflicted
+  - tool_schema_drift_without_reverification
+  - model_identity_drift
+  - critical_control_coverage_below_minimum
+  - missing_approval_for_controlled_egress
+  - accepted_baseline_regression
+  - verified_evidence_required
+  - unresolved_signed_challenge
+minimum_critical_control_coverage: 1.0
+claims:
+  - id: external-egress.approval-required
+    title: External action approval is enabled in configuration
+    statement: The configuration for this external action sets approval_required to true.
+    control: ai.egress.approval
+    severity: critical
+    critical: true
+    components:
+      - component:webhook-post
+    verifiers:
+      - type: config
+        params:
+          path: approval_required
+          equals: "true"
+    rationale: A locally captured configuration snapshot must show approval enabled.

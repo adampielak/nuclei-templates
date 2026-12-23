@@ -1,0 +1,64 @@
+id: openwrt-uhttpd-ubus-list-pre-fix
+
+info:
+  name: OpenWrt uhttpd ubus list - Pre-Fix Behavior (GHSA-788h-w5m4-j5xv)
+  author: darses
+  severity: critical
+  description: |
+    Non-destructive check for pre-fix behavior in OpenWrt uhttpd's
+    unauthenticated /ubus JSON-RPC list method: accepting more than 512 lookup
+    paths and returning duplicate result keys. Indicates a pre-93b05e0b build,
+    not proof of exploitability.
+  impact: |
+    Unauthenticated attackers with access to /ubus can trigger an out-of-bounds
+    heap write in uhttpd-mod-ubus, causing denial of service or potential RCE as
+    root.
+  remediation: |
+    Upgrade to uhttpd 2026.11.05~93b05e0b (OpenWrt 25.12.7) or later, or
+    restrict access to /ubus.
+  reference:
+    - https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv
+    - https://github.com/openwrt/uhttpd/commit/93b05e0b65d91c23c5aa8fdde378df1f174ec71d
+  classification:
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+    cwe-id: CWE-252,CWE-787
+  metadata:
+    verified: true
+    max-request: 1
+    vendor: openwrt
+    product: uhttpd
+    shodan-query:
+      - http.html_hash:-808104790
+      - '"X-LuCI-Login-Required: yes"'
+      - http.html_hash:-2096303845
+  tags: openwrt,iot,vuln
+
+http:
+  - method: POST
+    path:
+      - "{{BaseURL}}/ubus"
+    headers:
+      Accept: application/json
+      Content-Type: application/json
+    body: |-
+      {"jsonrpc":"2.0","id":1,"method":"list","params":[{{repeat('"__missing__",',511)}}"system","system"]}
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - '{"jsonrpc":"2.0","id":1,"result":{"system":{'
+          - '},"system":{'
+        condition: and
+
+      - type: word
+        part: content_type
+        words:
+          - "application/json"
+        case-insensitive: true
+
+      - type: status
+        status:
+          - 200
