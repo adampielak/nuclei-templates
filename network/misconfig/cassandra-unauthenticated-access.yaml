@@ -1,0 +1,35 @@
+# gap: cassandra-unauthenticated-access
+id: cassandra-unauthenticated-access
+
+info:
+  name: Apache Cassandra Reachable Without Authentication
+  author: TyrusRC
+  severity: critical
+  description: |
+    Sends a CQL native-protocol v4 STARTUP frame requesting CQL_VERSION
+    3.0.0 directly to the binary (9042) port. A server with authentication
+    disabled replies with a READY frame (opcode 0x02); one with
+    authentication enabled instead replies with an AUTHENTICATE frame
+    (opcode 0x03). Matching on the READY opcode in the response header
+    confirms the cluster accepts the full CQL protocol — schema
+    enumeration and keyspace read/write — from an unauthenticated client.
+    On releases with user-defined functions enabled this unauthenticated access reaches arbitrary command execution via a UDF.
+    Protocol-handshake detection, not a banner grab.
+  reference:
+    - https://github.com/apache/cassandra/blob/trunk/doc/native_protocol_v4.spec
+    - https://cwe.mitre.org/data/definitions/306.html
+  tags: custom,network,cassandra,database,unauth,misconfig,intrusive
+
+tcp:
+  - inputs:
+      - data: "0400000001000000160001000b43514c5f56455253494f4e0005332e302e30"
+        type: hex
+    host:
+      - "{{Hostname}}"
+    port: 9042
+    read-size: 16
+
+    matchers:
+      - type: binary
+        binary:
+          - "8400000002"

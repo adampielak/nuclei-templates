@@ -1,0 +1,32 @@
+# gap: missing-tls-rpt-record
+id: missing-tls-rpt-record
+
+info:
+  name: Missing SMTP TLS Reporting (TLS-RPT) DNS Record
+  author: TyrusRC
+  severity: info
+  description: |
+    Queries the well-known `_smtp._tls.<domain>` TXT name defined by
+    RFC 8460 for an SMTP TLS Reporting (TLS-RPT) policy. A domain with no
+    record at this name receives no reports when inbound mail delivery
+    downgrades from MTA-STS/DANE-protected TLS to plaintext or an
+    untrusted certificate, so a silent-downgrade MITM against its mail
+    flow goes undetected. Detection keys off the protocol-level NXDOMAIN
+    response code for the fixed well-known name, not a scraped policy
+    file, so it replays against any domain regardless of mail provider.
+  reference:
+    - https://datatracker.ietf.org/doc/html/rfc8460
+    - https://www.rfc-editor.org/rfc/rfc8460#section-3
+  tags: custom,misconfigurations,dns,email,tls-rpt,smtp
+
+dns:
+  - name: "_smtp._tls.{{FQDN}}"
+    type: TXT
+    recursion: true
+    retries: 2
+
+    matchers:
+      - type: word
+        part: raw
+        words:
+          - "NXDOMAIN"

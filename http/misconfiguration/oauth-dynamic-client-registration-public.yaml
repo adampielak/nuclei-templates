@@ -26,7 +26,7 @@ info:
   reference:
     - https://datatracker.ietf.org/doc/html/rfc7591
     - https://www.scottbrady91.com/oauth/dynamic-client-registration
-  tags: custom,misconfig,oauth,oidc,registration,owasp,cwe-862
+  tags: custom,misconfig,oauth,oidc,registration,owasp,cwe-862,intrusive
 
 http:
   - method: POST

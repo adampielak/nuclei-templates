@@ -1,0 +1,51 @@
+# gap: screenconnect-server-outdated
+id: screenconnect-server-outdated
+
+info:
+  name: ConnectWise ScreenConnect Older Than 26.6.5
+  author: TyrusRC
+  severity: high
+  description: |
+    Version check on the Server header of a ScreenConnect web server.
+    Releases before 26.6.5 ship the client affected by CVE-2026-84869;
+    ConnectWise states the server itself is not impacted, but on-premises
+    servers must be upgraded and agents updated. Releases before 25.2.4 are
+    additionally affected by the server-side ViewState deserialization
+    CVE-2025-3935. Both are listed in CISA KEV. Nothing is exploited, and a
+    backported or altered header can mislead the check.
+  reference:
+    - https://connectwise.com/company/trust/security-bulletins/2026-09-08-screenconnect-bulletin
+    - https://nvd.nist.gov/vuln/detail/CVE-2025-3935
+  tags: custom,vulnerabilities,screenconnect,connectwise,kev,cve-2026-84869,cve-2025-3935
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        part: header
+        regex:
+          - 'ScreenConnect/[0-9]+\.[0-9]+\.[0-9]+'
+      - type: dsl
+        dsl:
+          - 'compare_versions(version, ''< 26.6.5'')'
+
+    extractors:
+      - type: regex
+        part: header
+        name: version
+        internal: true
+        group: 1
+        regex:
+          - 'ScreenConnect/([0-9]+\.[0-9]+\.[0-9]+)'
+      - type: regex
+        part: header
+        name: detected-version
+        group: 1
+        regex:
+          - 'ScreenConnect/([0-9]+\.[0-9]+\.[0-9]+)'

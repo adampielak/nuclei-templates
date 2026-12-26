@@ -1,0 +1,31 @@
+# gap: mcpjungle-dashboard-exposed
+id: mcpjungle-dashboard-exposed
+
+info:
+  name: MCPJungle MCP Gateway Dashboard Exposed
+  author: TyrusRC
+  severity: info
+  description: |
+    Detects the web dashboard of MCPJungle, a gateway that aggregates Model
+    Context Protocol servers and their tools. This reports exposure only; it
+    does not check whether the API behind the dashboard requires
+    authentication.
+  reference:
+    - https://github.com/mcpjungle/MCPJungle
+  tags: custom,exposures,mcpjungle,mcp,ai,panel
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '<title>MCPJungle Dashboard</title>'
+          - '<div id="root"></div>'
+        condition: and

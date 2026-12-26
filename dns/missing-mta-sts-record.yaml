@@ -1,0 +1,33 @@
+# gap: missing-mta-sts-record
+id: missing-mta-sts-record
+
+info:
+  name: Missing MTA-STS DNS Policy Record
+  author: TyrusRC
+  severity: info
+  description: |
+    Queries the well-known `_mta-sts.<domain>` TXT name defined by
+    RFC 8461 for an MTA Strict Transport Security policy indicator. A
+    domain with no record at this name has not opted its inbound mail
+    into MTA-STS, so an on-path attacker can still downgrade or strip TLS
+    on SMTP delivery to that domain without a receiving mail server
+    rejecting the connection. Detection keys off the protocol-level
+    NXDOMAIN response code for the fixed well-known name rather than
+    fetching the HTTPS policy file, so it replays against any domain
+    regardless of mail provider.
+  reference:
+    - https://datatracker.ietf.org/doc/html/rfc8461
+    - https://www.rfc-editor.org/rfc/rfc8461#section-3.1
+  tags: custom,misconfigurations,dns,email,mta-sts,smtp
+
+dns:
+  - name: "_mta-sts.{{FQDN}}"
+    type: TXT
+    recursion: true
+    retries: 2
+
+    matchers:
+      - type: word
+        part: raw
+        words:
+          - "NXDOMAIN"

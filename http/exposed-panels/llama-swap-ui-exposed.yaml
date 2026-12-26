@@ -1,0 +1,30 @@
+# gap: llama-swap-ui-exposed
+id: llama-swap-ui-exposed
+
+info:
+  name: llama-swap Web Interface Exposed
+  author: TyrusRC
+  severity: info
+  description: |
+    Detects the web interface of llama-swap, a proxy that loads and swaps
+    local LLM servers. This reports exposure only; it does not check whether
+    an API key protects the model endpoints.
+  reference:
+    - https://github.com/mostlygeek/llama-swap
+  tags: custom,exposures,llama-swap,ai,llm,panel
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/ui/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '<title>llama-swap</title>'
+          - '<div id="app"></div>'
+        condition: and

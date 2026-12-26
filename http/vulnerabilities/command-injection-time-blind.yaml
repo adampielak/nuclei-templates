@@ -34,7 +34,7 @@ info:
     - https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/12-Testing_for_Command_Injection
     - https://cwe.mitre.org/data/definitions/77.html
     - https://cwe.mitre.org/data/definitions/78.html
-  tags: custom,vulnerabilities,command-injection,rce,owasp,cwe-78
+  tags: custom,vulnerabilities,command-injection,rce,owasp,cwe-78,intrusive
 
 http:
   - raw:

@@ -1,0 +1,36 @@
+# gap: firecrawl-api-exposed
+id: firecrawl-api-exposed
+
+info:
+  name: Firecrawl API Exposed
+  author: TyrusRC
+  severity: info
+  description: |
+    Detects a reachable Firecrawl web-crawling API by its root document.
+    Self-hosted instances fetch URLs on a caller's behalf and may run
+    without an API key, so review whether this one should be reachable. The
+    template does not submit a crawl or test for a key.
+  reference:
+    - https://github.com/firecrawl/firecrawl/blob/main/apps/api/src/index.ts
+  tags: custom,exposures,firecrawl,ai,crawler
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        case-insensitive: true
+        words:
+          - 'application/json'
+      - type: word
+        part: body
+        words:
+          - '"message":"Firecrawl API"'
+          - '"documentation_url":"https://docs.firecrawl.dev"'
+        condition: and

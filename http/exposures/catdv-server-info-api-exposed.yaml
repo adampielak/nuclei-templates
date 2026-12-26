@@ -1,0 +1,43 @@
+# gap: catdv-server-info-api-exposed
+id: catdv-server-info-api-exposed
+
+info:
+  name: Quantum CatDV Server Exposed
+  author: TyrusRC
+  severity: medium
+  description: |
+    Detects a reachable Quantum CatDV media asset server through its info
+    call, which the REST API serves without a session. CatDV Server before
+    10.8.1 is affected by CVE-2026-156441 (account creation without
+    authentication) and CVE-2026-156442 (SQL injection), both listed in CISA
+    KEV. The version in this response is that of the web interface and is
+    not comparable with the server release, so verify the server version by
+    hand.
+  reference:
+    - https://catdv-docs.services.quantum.com/catdv-server/rest-api/REST-API-Introduction.html
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-156441
+  tags: custom,exposures,catdv,quantum,kev,cve-2026-156441,cve-2026-156442
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/catdv/api/info"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '"apiVersion"'
+          - 'CatDV Web'
+        condition: and
+
+    extractors:
+      - type: regex
+        part: body
+        name: web-version
+        group: 1
+        regex:
+          - '"version"\s*:\s*"(CatDV Web[^"]*)"'

@@ -1,0 +1,53 @@
+# gap: exposed-cursor-config
+id: exposed-cursor-config
+
+info:
+  name: Exposed Cursor Editor MCP Configuration File
+  author: TyrusRC
+  severity: high
+  description: |
+    Detects a publicly reachable Cursor editor `.cursor/mcp.json` Model
+    Context Protocol configuration file. This file enumerates every MCP
+    server the workspace wires in, typically including an "env" or "args"
+    block carrying bearer tokens, database URLs, and cloud-API keys passed
+    to those servers at launch. Detection keys off the file's
+    "mcpServers" top-level schema key rather than the path alone, so it
+    replays on any accidental publish of a workspace or dotfile backup.
+    No credential values are extracted — only the schema key and
+    transport metadata are checked.
+  reference:
+    - https://docs.cursor.com/context/model-context-protocol
+    - https://cwe.mitre.org/data/definitions/538.html
+  tags: custom,exposures,cursor,mcp,ide,disclosure,secrets
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.cursor/mcp.json"
+      - "{{BaseURL}}/.cursor/mcp.json.bak"
+      - "{{BaseURL}}/backup/.cursor/mcp.json"
+      - "{{BaseURL}}/project/.cursor/mcp.json"
+      - "{{BaseURL}}/.vscode/../.cursor/mcp.json"
+    stop-at-first-match: true
+    max-size: 4096
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '"mcpServers"'
+      - type: word
+        part: body
+        condition: or
+        words:
+          - '"command"'
+          - '"url"'
+          - '"env"'
+    extractors:
+      - type: kval
+        kval:
+          - content_length
+          - content_type

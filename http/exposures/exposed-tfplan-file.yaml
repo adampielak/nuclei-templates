@@ -1,0 +1,53 @@
+# gap: exposed-tfplan-file
+id: exposed-tfplan-file
+
+info:
+  name: Exposed Terraform Plan (JSON) File
+  author: TyrusRC
+  severity: high
+  description: |
+    Detects a publicly reachable Terraform plan export in its JSON
+    representation (produced by `terraform show -json <plan>`). A plan
+    document enumerates every resource_changes entry with before/after
+    attribute values — frequently including database passwords, API keys,
+    and connection strings passed as Terraform variables — plus the full
+    provider and module topology of the environment. Detection keys off
+    the plan-schema invariant (top-level "format_version",
+    "terraform_version", "planned_values", and "resource_changes" keys),
+    not a single filename convention, so it replays on any CI artifact,
+    build cache, or backup left reachable.
+  reference:
+    - https://developer.hashicorp.com/terraform/internals/json-format
+    - https://cwe.mitre.org/data/definitions/538.html
+  tags: custom,exposures,terraform,iac,disclosure,secrets
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/terraform.tfplan.json"
+      - "{{BaseURL}}/plan.json"
+      - "{{BaseURL}}/tfplan.json"
+      - "{{BaseURL}}/terraform/plan.json"
+      - "{{BaseURL}}/.terraform/plan.json"
+      - "{{BaseURL}}/infra/plan.json"
+      - "{{BaseURL}}/ci/plan.json"
+      - "{{BaseURL}}/artifacts/plan.json"
+    stop-at-first-match: true
+    max-size: 4096
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '"format_version"'
+          - '"terraform_version"'
+          - '"resource_changes"'
+        condition: and
+    extractors:
+      - type: kval
+        kval:
+          - content_length
+          - content_type

@@ -1,0 +1,30 @@
+# gap: wetty-web-terminal-exposed
+id: wetty-web-terminal-exposed
+
+info:
+  name: WeTTY Web Terminal Exposed
+  author: TyrusRC
+  severity: low
+  description: |
+    Detects a reachable WeTTY web terminal, which puts an SSH or login
+    prompt on the web. It does not test any credential. A custom --title
+    hides the instance from this check.
+  reference:
+    - https://github.com/butlerx/wetty
+  tags: custom,exposures,wetty,terminal,panel
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/wetty"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - '<title>WeTTY - The Web Terminal Emulator</title>'
+          - 'id="terminal"'
+        condition: and

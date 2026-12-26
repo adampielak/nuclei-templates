@@ -18,7 +18,7 @@ info:
   reference:
     - https://owasp.org/Top10/2021/A10_2021-Server_Side_Request_Forgery_%28SSRF%29/
     - https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/master/Server%20Side%20Request%20Forgery/README.md
-  tags: custom,vulnerabilities,ssrf,cloud,aws,gcp,owasp
+  tags: custom,vulnerabilities,ssrf,cloud,aws,gcp,owasp,intrusive
 
 http:
   - method: GET

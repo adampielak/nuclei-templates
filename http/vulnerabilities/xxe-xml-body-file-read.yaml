@@ -15,7 +15,7 @@ info:
   reference:
     - https://owasp.org/www-community/vulnerabilities/XML_External_Entity_(XXE)_Processing
     - https://cwe.mitre.org/data/definitions/611.html
-  tags: custom,vulnerabilities,xxe,xml,file-read
+  tags: custom,vulnerabilities,xxe,xml,file-read,intrusive
 
 http:
   - raw:
