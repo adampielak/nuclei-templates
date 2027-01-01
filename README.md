@@ -65,6 +65,28 @@ xray webscan --plugins phantasm --poc 'xray/*.yaml' --url https://target
   `{{interactsh-url}}` placeholder so payloads do not leak data to
   third-party collaborator instances.
 
+## ProjectDiscovery incident, 1 January 2027
+
+Between 04:14 and 06:55 UTC on 1 January 2027, malicious templates were pushed
+to `code/probes/` in
+[projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates).
+Seven of them shipped in v10.5.6, which has since been withdrawn. One collected
+environment variables and cloud tokens and sent them to an outside server when
+run with `-code`
+([issue #19006](https://github.com/projectdiscovery/nuclei-templates/issues/19006)).
+
+I checked this mirror the same day and found no sign of infection. None of the
+published file names or callback hosts appear anywhere in commit
+[`c5afea7`](https://github.com/adampielak/nuclei-templates/commit/c5afea748db8c34913d12945d16e8d630a70aadd),
+the latest sync at the time. The sync job had last run at 00:37 UTC, more than
+three hours before the first malicious commit.
+
+That check covers the mirror up to `c5afea7`, not templates synced later. The
+key ProjectDiscovery signs templates with was also
+[exposed in a public build log](https://www.stepsecurity.io/blog/projectdiscovery-ci-credential-exposure-ongoing),
+so a valid signature does not prove a template is safe. Read a template before
+you run it with `-code`.
+
 ## Don't be evil
 
 These templates are for **authorized** security testing only: your own
